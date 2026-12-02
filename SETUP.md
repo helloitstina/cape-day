@@ -1,91 +1,49 @@
 # Cape Day: setup guide
 
-Five files make the app: `index.html`, `manifest.json`, `OneSignalSDKWorker.js` and three icons (`icon-180.png`, `icon-192.png`, `icon-512.png`). Total cost: $0.
+App: https://helloitstina.github.io/cape-day/
+Files in the repo: `index.html`, `manifest.json`, `OneSignalSDKWorker.js`, `icon-180.png`, `icon-192.png`, `icon-512.png`.
 
-## 1. Put it on GitHub Pages (about 10 minutes)
+## Settings in index.html (top of the file)
 
-1. On GitHub, create a new **public** repository named **`helloitstina.github.io`**. This makes the app live at `https://helloitstina.github.io/`, the simplest setup for notifications.
-   - Already have a repo with that name? Create one called `cape-day` instead. The app will live at `https://helloitstina.github.io/cape-day/`, and step 2.6 below matters.
-2. Click **Add file → Upload files**, drag in all six files, and commit.
-3. Go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, pick **main** and **/ (root)**, and save.
-4. Wait a minute or two, then open the URL on your phone. You should see the Cape Day setup screen.
+- `ONESIGNAL_APP_ID`: already set.
+- `UPLOAD_FROM`: when the app switches to “Send your clips to Tina” (5:30pm Saturday).
+- `UPLOAD_BY`: the deadline shown to friends (Sunday night).
+- `MESSENGER_LINK` (optional): your m.me link, so the upload screen gets an “Open Messenger” button. Find it in Messenger: tap your profile picture, then your name or the QR code, and copy your link.
 
-Note: the repo is public, so anyone with the link can see the code, including your friends' first names. There are no passwords or keys in it; the OneSignal App ID is safe to be public.
+## Audience
 
-## 2. Set up OneSignal (about 15 minutes)
+Send every ping to **Total Subscriptions** (everyone).
 
-1. Sign up at onesignal.com (free) and create a new app called **Cape Day**.
-2. Choose **Web** as the platform, and **Typical Site** as the setup type.
-3. **Site name:** Cape Day. **Site URL:** `https://helloitstina.github.io`
-4. Turn **off** OneSignal's own permission prompts (the slide prompt or bell). The app has its own "Turn on pings" button.
-5. Turn on **Auto resubscribe** if offered.
-6. Only if you used the `cape-day` repo: under advanced settings, set the service worker path to `/cape-day/` and the scope to `/cape-day/`, with the filename `OneSignalSDKWorker.js`.
-7. Skip the step where OneSignal offers a service worker file to download. It's already included.
-8. Copy your **App ID**.
+## Saturday’s pings (schedule Friday night)
 
-Then, in `index.html` on GitHub (click the file, then the pencil icon), near the top:
+For each: **Push → New Push**, audience **Total Subscriptions**, title **Cape Day**, Launch URL `https://helloitstina.github.io/cape-day/`, **Send at a specific time**, Saturday 5 December, Melbourne time.
 
-- Replace `PASTE_YOUR_ONESIGNAL_APP_ID_HERE` with your App ID.
-- Before Saturday, make the shared Google Photos album and paste its link into `ALBUM_URL`. (If you don't, the upload screen tells everyone you're sharing it in the group chat.)
-- `UPLOAD_FROM` is when the upload screen appears in the app (5:30pm Saturday). `UPLOAD_BY` is the upload deadline (Sunday night).
+| Time | Message |
+|---|---|
+| 8:40am | 🥐 Bakery moment! Film 5 seconds |
+| 9:40am | 🌊 Trail time. Film 5 seconds |
+| Random, 10:00–10:40am | 📸 RANDOM PING. Film 5 seconds, right now |
+| 10:50am | 🎂 Birthday messages! Film 5 seconds for Jen, Mary and Joey. Birthday crew, film one for each other |
+| 11:10am | 🧁 Cupcakes on the beach! Film 5 seconds |
+| Random, 12:05–12:40pm | 📸 RANDOM PING. Film 5 seconds, right now |
+| 1:20pm | 🍽️ Lunch at Merricks. Film 5 seconds before anyone eats |
+| 2:45pm | 🐔 Hen o’clock! Film 5 seconds |
+| Sat 5:30pm | 🎬 That’s a wrap! DM your clips to Tina on Messenger (tap HD) by Sunday night |
+| Sun 7:00pm | ⏰ Last call: DM your Saturday clips to Tina tonight |
 
-Commit the change. GitHub Pages updates within a minute or two.
+None land during the drives. Tell Brodie and Mary they can ignore the afternoon pings.
 
-## 3. Create three audiences in OneSignal
+## Friday: friend setup
 
-Go to **Audience → Segments → New segment**:
+Everyone:
+1. Opens the link in **Safari** (iPhone) or **Chrome** (Android), not inside Instagram or Messenger.
+2. Adds it to the home screen, then opens it from the icon.
+3. Taps their name, then **Turn on pings**, then **Allow**. They should get the “You’re in!” notification.
 
-| Segment | Filters | Who it reaches |
-|---|---|---|
-| **Not driving** | User Tag `driving` is not `yes` | Everyone, except whoever flipped "I'm driving" |
-| **Afternoon crew** | User Tag `driving` is not `yes` AND User Tag `crew` = `allday` | Everyone except Mary and Brodie (and drivers) |
-| **Everyone** | Use the built-in "Subscribed Users" | All 7, even drivers (for upload reminders) |
+Check OneSignal shows 7 subscriptions, then send everyone a test ping.
 
-## 4. Schedule Saturday's pings (do this Friday night)
+## Saturday
 
-For each one: **Messages → Push → New Push**, pick the segment, write the message, set **Launch URL** to your app's URL, and under scheduling choose **Send at a specific time**, Saturday 5 December, Melbourne time.
-
-| Time | Segment | Message |
-|---|---|---|
-| 8:40am | Not driving | 🥐 Bakery moment! 5 seconds: the goods + your face |
-| 9:40am | Not driving | 🌊 Trail time. Film the view + everyone’s boots |
-| Random, 10:00–10:40am | Not driving | 📸 RANDOM PING. Film your view right now. 2 minutes for bragging rights |
-| 10:50am | Not driving | 🎂 Birthday messages! Film 5 seconds for Jen, Mary and Joey. Birthday crew, film one for each other |
-| 11:10am | Not driving | 🧁 Cupcakes on the beach! Film the birthday crew |
-| Random, 12:05–12:40pm | Afternoon crew | 📸 RANDOM PING. Film your view right now. 2 minutes for bragging rights |
-| 1:20pm | Afternoon crew | 🍽️ Lunch at Merricks. Film the table before anyone eats |
-| 2:45pm | Afternoon crew | 🐔 Hen o’clock! Film a chicken. Bonus points for holding one |
-| Sat 5:30pm | Everyone | 🎬 That’s a wrap! Add your Saturday album to the shared album by Sunday night |
-| Sun 7:00pm | Everyone | ⏰ Last call: upload your Saturday clips tonight so Tina can make the reel |
-
-Why these times: none of them land during the drives (Clayton to Dromana, Dromana to the cape, the cape to Merricks, Merricks to Frankston, or the drive home). The day gets 8 pings plus 2 upload reminders; Mary and Brodie get 5 pings plus the reminders.
-
-**Tip:** you're driving and you're the ping master, so schedule everything on Friday and don't touch OneSignal on the day. If a moment's too good to miss, a passenger can post a prompt in the group chat instead.
-
-## 5. Test on Thursday
-
-1. Open the app on your iPhone in Safari → Share → Add to Home Screen. Open it from the icon, tap your name, tap **Turn on pings**.
-2. In OneSignal, check **Audience → Subscriptions**: you should appear, with your tags.
-3. Send yourself a test push. Tap it, and check it opens the app.
-4. Flip **I'm driving** on, send a push to the "Not driving" segment, and check it skips you. Flip it off again.
-5. If you can, repeat on one Android phone.
-
-## 6. Setup with friends on Friday
-
-On a quick call, or in person, get everyone to:
-
-1. Open the link **in Safari** (iPhone) or **Chrome** (Android), not from inside Instagram or Messenger. The app detects this and tells them how to fix it.
-2. Add it to the home screen, then open it from the icon.
-3. Tap their name, read the rules, tap **Turn on pings**, and tap **Allow**.
-4. Check the status says **Pings on**.
-
-Then send a test ping to "Everyone" and check all 7 phones buzz. In OneSignal, you should see 7 subscriptions.
-
-## On Saturday
-
-- Everyone films vertical and saves clips to an album called **Saturday** on their phone.
-- Drivers flip **I'm driving** before setting off, and off again on arrival.
-- Fallback: if someone isn't getting pings, post the same prompt in the group chat.
+- Drivers don’t film; passengers do.
 - Bring a power bank or two.
-- From 5:30pm: everyone uploads their Saturday album to the shared Google Photos album, by Sunday night.
-- You make the reel in the next few weeks.
+- From 5:30pm, everyone DMs their clips to Tina on Messenger, tapping HD before sending.

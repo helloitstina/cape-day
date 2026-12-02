@@ -44,27 +44,16 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .names button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 ol.steps{padding-left:22px;margin:0}
 ol.steps li{margin:0 0 10px}
-.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.switch{position:relative;width:56px;height:32px;flex:none}
-.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
-.switch span{position:absolute;inset:0;border-radius:32px;background:var(--line);transition:background .2s}
-.switch span::after{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
-.switch input:checked+span{background:var(--red)}
-.switch input:checked+span::after{transform:translateX(24px)}
-/* the trail */
-.trail{position:relative;list-style:none;margin:0;padding:0 0 0 34px}
-.trail::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;border-left:3px dotted var(--sea);opacity:.6}
-.trail li{position:relative;padding:0 0 18px}
-.trail li::before{content:"";position:absolute;left:-29px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--mist);border:3px solid var(--sea)}
-.trail li::before{z-index:1}
-.trail li.drive::before{border-color:var(--line)}
-.trail li.past{opacity:.5}
-.trail li.now::before{background:var(--beam);border-color:var(--beam);box-shadow:0 0 0 7px color-mix(in srgb,var(--beam) 35%,transparent)}
-.t{font-weight:800;font-variant-numeric:tabular-nums;margin-right:8px}
-.trail .note{display:block;color:var(--soft);font-size:15px}
-.reveal{background:var(--deep);color:#fff;text-align:center;padding:26px 18px}
-.reveal .big{font-size:40px;font-weight:800;line-height:1.05;margin:6px 0 12px}
-.reveal .btn{background:var(--beam);color:#14303A}
+.hero{padding:26px 22px}
+.hero .eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.hero .big{font-size:36px;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.hero p{margin:0}
+.hero.dark{background:var(--deep);color:#fff}
+.hero.dark .eyebrow{color:var(--beam)}
+.hero.dark p{color:#D6E7EA;margin-bottom:16px}
+.btn.beam{background:var(--beam);color:#14303A}
+.chip{display:inline-flex;align-items:center;gap:10px;font-weight:600;background:var(--card);border-radius:999px;padding:8px 16px 8px 12px}
+.foot{margin:6px 4px 4px}
 .warn{border-left:5px solid var(--red)}
 .hero-beam{height:10px;border-radius:10px;background:linear-gradient(90deg,var(--beam),transparent);width:60%;margin-top:6px}
 small{color:var(--soft)}
@@ -81,7 +70,7 @@ const CONFIG = {
   DAY: "2026-12-05",                    // Saturday
   UPLOAD_FROM: "2026-12-05T17:30:00",   // when the upload screen appears (Melbourne time)
   UPLOAD_BY: "Sunday night",
-  ALBUM_URL: "",                        // paste the shared Google Photos album link
+  MESSENGER_LINK: "",                   // optional: your m.me link, e.g. https://m.me/tina.something
   REEL_MAKER: "Tina",
   REEL_WHEN: "in the next few weeks",
 };
@@ -93,18 +82,6 @@ const PEOPLE = [
   { id:"brodie", name:"Brodie", crew:"morning", birthday:"no"  },
   { id:"joey",   name:"Joey",   crew:"allday",  birthday:"yes" },
   { id:"chris",  name:"Chris",  crew:"allday",  birthday:"no"  },
-];
-const STOPS = [
-  { time:"07:30", title:"Meet at Tina’s in Clayton", note:"Car 1: Tina, Chris, Ang, Jen. Car 2: Brodie, Joey, Mary.", drive:true },
-  { time:"08:30", title:"Au Croissanterie, Dromana", note:"Breakfast. First ping lands here." },
-  { time:"09:30", title:"Cape Schanck Lighthouse car park", note:"Start of the Bushrangers Bay track, 5.4 km, about 2 hours." },
-  { time:"11:00", title:"Bushrangers Bay beach", note:"Snacks and birthday cupcakes." },
-  { time:"12:00", title:"Brodie and Mary head off", note:"Joey jumps in Tina’s car. Pings stop for Brodie and Mary." },
-  { time:"12:00", title:"Lighthouse boardwalk", note:"For anyone keen, until 12:45." },
-  { time:"13:00", title:"Lunch at Merricks Store", note:"Booked for 5." },
-  { time:"14:30", title:"Talking Hens, Frankston", note:"Maybe chicken holding, if we don’t look dodgy." },
-  { time:"16:30", title:"Home", note:"Around 4:30 to 5pm.", drive:true },
-  { time:"17:30", title:"Upload time", note:"Add your Saturday album to the shared album by Sunday night." },
 ];
 /* ============================ */
 
@@ -123,8 +100,6 @@ const store = {
 };
 const state = {
   me: store.get("me"),
-  seenRules: store.get("rules") === "1",
-  driving: store.get("driving") === "yes",
   browserAnyway: false,
   os: null, osError: null,
 };
@@ -154,7 +129,7 @@ async function syncTags(){
   if (!OS || !p) return;
   try {
     await OS.login(p.id);
-    await OS.User.addTags({ name:p.id, crew:p.crew, birthday:p.birthday, driving: state.driving ? "yes" : "no" });
+    await OS.User.addTags({ name:p.id, crew:p.crew, birthday:p.birthday });
   } catch (e) { console.warn("Tag sync failed", e); }
 }
 
@@ -179,14 +154,7 @@ async function enablePings(){
 }
 
 /* ---------- time helpers ---------- */
-const at = (hhmm) => new Date(`${CONFIG.DAY}T${hhmm}:00`);
 const uploadAt = new Date(CONFIG.UPLOAD_FROM);
-function fmt12(hhmm){ let [h,m] = hhmm.split(":").map(Number); const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,"0")}${ap}` : `${h}${ap}`; }
-function untilText(d){
-  const ms = d - new Date(); const h = Math.floor(ms/3.6e6), m = Math.floor(ms % 3.6e6 / 6e4);
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
-}
-const isDay = () => new Date().toDateString() === at("00:00").toDateString();
 
 /* ---------- screens ---------- */
 const app = document.getElementById("app");
@@ -235,71 +203,45 @@ function screenName(){
     PEOPLE.map(p => `<button onclick="pickName('${p.id}')">${esc(p.name)}</button>`).join("") + `</div>`;
 }
 
-function rulesHTML(){
-  return `<ol class="steps">
-    <li><strong>When it pings, film 5 seconds:</strong> your view, plus your face if you like.</li>
-    <li><strong>Skipping is fine.</strong> It’s a game, not homework. Posting within 2 minutes is just for bragging rights.</li>
-    <li><strong>Anyone can say “not me”</strong> when the cameras come out.</li>
-    <li><strong>Film vertical, and hold still for a second</strong> before and after. It makes the reel much easier to edit.</li>
-    <li><strong>Save your clips to an album called “Saturday”</strong> on your phone, and keep the originals.</li>
-    <li><strong>Drivers don’t film.</strong> Flip “I’m driving” and your passenger films for you.</li>
-  </ol>`;
-}
-
-function screenRules(){
-  return header("The rules, quickly.") + `<div class="panel">${rulesHTML()}</div>
-  <button onclick="store.set('rules','1');state.seenRules=true;render()">Got it</button>`;
-}
-
 function screenHome(){
   const p = person(), s = pingStatus(), now = new Date();
-  let fix = "";
-  if (s.canEnable) fix = `<button style="margin-top:14px" onclick="enablePings()">Turn on pings</button>`;
-  if (s.blocked) fix = `<p style="margin-top:12px">${isIOS
-      ? "To fix: open iPhone Settings, Notifications, Cape Day, and turn on Allow Notifications."
-      : "To fix: long-press the Cape Day icon, tap App info, Notifications, and turn them on."}</p>`;
-  if (s.cls === "on" && isAndroid) fix = `<p style="margin-top:12px"><small>On a Samsung? Turn off battery saver for Chrome on Saturday so pings aren’t delayed.</small></p>`;
-
-  const p_after = p.crew === "morning" ? `<p><small>You’re with us until 12pm. Pings stop for you after that, but you’ll still get the upload reminder.</small></p>` : "";
-
-  let reveal;
-  if (now >= uploadAt) {
-    reveal = `<div class="panel reveal"><div>That’s a wrap</div><div class="big">Upload your clips</div>
-      <p>Add everything in your “Saturday” album to the shared album by ${esc(CONFIG.UPLOAD_BY)}. Wifi is faster.</p>
-      ${CONFIG.ALBUM_URL ? `<a class="btn" href="${esc(CONFIG.ALBUM_URL)}" target="_blank" rel="noopener">Open the shared album</a>` : `<p><strong>${esc(CONFIG.REEL_MAKER)} is sharing the album link in the group chat.</strong></p>`}
-      <p style="margin-top:14px"><small style="color:#CFE3E8">${esc(CONFIG.REEL_MAKER)} is making the reel ${esc(CONFIG.REEL_WHEN)}.</small></p></div>`;
+  let status;
+  if (s.cls === "on") {
+    status = `<div class="chip"><span class="dot on"></span>Pings on</div>`;
   } else {
-    reveal = `<div class="panel"><strong>Afterwards</strong>
-      <p class="sub" style="margin:4px 0 0">Upload your clips by ${esc(CONFIG.UPLOAD_BY)}. ${esc(CONFIG.REEL_MAKER)} turns everyone’s angles into one reel ${esc(CONFIG.REEL_WHEN)}.</p></div>`;
+    let fix = "";
+    if (s.canEnable) fix = `<button style="margin-top:14px" onclick="enablePings()">Turn on pings</button>`;
+    if (s.blocked) fix = `<p style="margin:12px 0 0">${isIOS
+        ? "To fix: open iPhone Settings, Notifications, Cape Day, and turn on Allow Notifications."
+        : "To fix: long-press the Cape Day icon, tap App info, Notifications, and turn them on."}</p>`;
+    status = `<div class="panel"><div class="status"><span class="dot ${s.cls}"></span><span>${esc(s.text)}</span></div>${fix}</div>`;
   }
 
-  let nowIdx = -1;
-  if (isDay()) STOPS.forEach((st,i) => { if (at(st.time) <= now) nowIdx = i; });
-  const trail = STOPS.map((st,i) => {
-    const cls = [st.drive ? "drive" : "", i < nowIdx ? "past" : "", i === nowIdx ? "now" : ""].join(" ").trim();
-    return `<li class="${cls}"><span class="t">${fmt12(st.time)}</span><strong>${esc(st.title)}</strong><span class="note">${esc(st.note)}</span></li>`;
-  }).join("");
+  let main;
+  if (now >= uploadAt) {
+    main = `<div class="panel hero dark">
+      <div class="eyebrow">That’s a wrap</div>
+      <div class="big">Send your clips to ${esc(CONFIG.REEL_MAKER)}</div>
+      <p>DM them to ${esc(CONFIG.REEL_MAKER)} on Messenger by ${esc(CONFIG.UPLOAD_BY)}. Tap <strong>HD</strong> before sending so the reel looks sharp.</p>
+      ${CONFIG.MESSENGER_LINK ? `<a class="btn beam" href="${esc(CONFIG.MESSENGER_LINK)}" target="_blank" rel="noopener">Open Messenger</a>` : ""}
+    </div>`;
+  } else {
+    main = `<div class="panel hero">
+      <div class="eyebrow">How it works</div>
+      <div class="big">When it pings, film 5 seconds.</div>
+      <p class="sub">That’s it.</p>
+    </div>`;
+  }
 
   return `<h1>Hi ${esc(p.name)}</h1><div class="hero-beam" aria-hidden="true"></div>
-  <div class="panel" style="margin-top:18px">
-    <div class="status"><span class="dot ${s.cls}"></span><span>${esc(s.text)}</span></div>${fix}
-  </div>
-  <div class="panel">
-    <div class="toggle"><div><strong>I’m driving</strong><br><small>Pings skip you while this is on.</small></div>
-    <label class="switch"><input type="checkbox" aria-label="I’m driving" ${state.driving ? "checked" : ""} onchange="setDriving(this.checked)"><span></span></label></div>
-  </div>
-  ${p_after}
-  ${reveal}
-  <h2>The day</h2>
-  <ol class="trail">${trail}</ol>
-  <h2>The rules</h2>
-  <div class="panel">${rulesHTML()}</div>
+  <div style="margin-top:18px">${status}</div>
+  ${main}
+  <p class="foot"><small>${esc(CONFIG.REEL_MAKER)} turns everyone’s clips into one reel ${esc(CONFIG.REEL_WHEN)}.</small></p>
   <button class="ghost" onclick="store.set('me','');state.me=null;render()">I’m not ${esc(p.name)}</button>`;
 }
 
 /* ---------- actions ---------- */
 function pickName(id){ store.set("me", id); state.me = id; syncTags(); render(); }
-function setDriving(on){ state.driving = on; store.set("driving", on ? "yes" : "no"); syncTags(); render(); }
 async function copyLink(btn){
   try { await navigator.clipboard.writeText(location.href); btn.textContent = "Link copied"; }
   catch { prompt("Copy this link:", location.href); }
@@ -310,12 +252,11 @@ function render(){
   if (inApp) html = screenInApp();
   else if (!standalone && !state.browserAnyway) html = screenInstall();
   else if (!person()) html = screenName();
-  else if (!state.seenRules) html = screenRules();
   else html = screenHome();
   app.innerHTML = html;
 }
 render();
-setInterval(() => { if (person() && state.seenRules) render(); }, 60000);
+setInterval(() => { if (person()) render(); }, 60000);
 </script>
 </body>
 </html>
