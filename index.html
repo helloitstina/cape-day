@@ -127,10 +127,10 @@ OneSignalDeferred.push(async (OneSignal) => {
 async function syncTags(){
   const OS = state.os, p = person();
   if (!OS || !p) return;
-  try {
-    await OS.login(p.id);
-    await OS.User.addTags({ name:p.id, crew:p.crew, birthday:p.birthday });
-  } catch (e) { console.warn("Tag sync failed", e); }
+  try { await OS.User.addTags({ name:p.id, crew:p.crew, birthday:p.birthday }); }
+  catch (e) { console.warn("Tag sync failed", e); }
+  try { await OS.login(p.id); }
+  catch (e) { console.warn("Login failed", e); }
 }
 
 function pingStatus(){
