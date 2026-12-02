@@ -56,7 +56,8 @@ ol.steps li{margin:0 0 10px}
 .trail::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;border-left:3px dotted var(--sea);opacity:.6}
 .trail li{position:relative;padding:0 0 18px}
 .trail li::before{content:"";position:absolute;left:-29px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--mist);border:3px solid var(--sea)}
-.trail li.drive::before{border-style:dashed;opacity:.7}
+.trail li::before{z-index:1}
+.trail li.drive::before{border-color:var(--line)}
 .trail li.past{opacity:.5}
 .trail li.now::before{background:var(--beam);border-color:var(--beam);box-shadow:0 0 0 7px color-mix(in srgb,var(--beam) 35%,transparent)}
 .t{font-weight:800;font-variant-numeric:tabular-nums;margin-right:8px}
